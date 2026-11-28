@@ -80,7 +80,7 @@ export default function Footer({ settings }: Props) {
               <li className="flex gap-3">
                 <Phone className="mt-0.5 h-4 w-4 text-champagne-300" />
                 <a
-                  href={`tel:${settings.business_phone.replace(/[^+\d]/g, '')}`}
+                  href={`tel:${(settings.business_phone ?? '').replace(/[^+\d]/g, '')}`}
                   className="hover:text-champagne-300 transition-colors"
                 >
                   {settings.business_phone}
