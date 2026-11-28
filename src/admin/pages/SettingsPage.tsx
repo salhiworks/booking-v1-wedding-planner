@@ -4,6 +4,7 @@ import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
 import PageHeader from '../components/PageHeader';
 import { demoSettings } from '../../lib/demo';
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../lib/businessTime';
 
 const empty: Partial<BusinessSettings> = {
   business_name: '',
@@ -12,6 +13,7 @@ const empty: Partial<BusinessSettings> = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 24,
+  time_zone: DEFAULT_TIME_ZONE,
 };
 
 export default function SettingsPage() {
@@ -46,7 +48,7 @@ export default function SettingsPage() {
           business_address: s.business_address,
           slot_interval_minutes: s.slot_interval_minutes,
           booking_notice_hours: s.booking_notice_hours,
-          time_zone: s.time_zone ?? '',
+          time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
         });
       }
       setLoading(false);
@@ -65,7 +67,7 @@ export default function SettingsPage() {
         business_address: form.business_address?.trim() ?? '',
         slot_interval_minutes: Number(form.slot_interval_minutes) || 30,
         booking_notice_hours: Number(form.booking_notice_hours) || 0,
-        time_zone: form.time_zone?.trim() || 'America/New_York',
+        time_zone: form.time_zone || DEFAULT_TIME_ZONE,
       };
 
       if (!isSupabaseConfigured) {
@@ -166,13 +168,23 @@ export default function SettingsPage() {
               onChange={(v) => update('booking_notice_hours', Number(v))}
               hint="Minimum lead time before a slot becomes bookable."
             />
-            <Input
-              label="Time zone"
-              value={form.time_zone ?? ''}
-              onChange={(v) => update('time_zone', v)}
-              placeholder="America/New_York"
-              hint="IANA time zone, e.g. America/New_York"
-            />
+            <div>
+              <label className="label-field">Time Zone</label>
+              <select
+                value={form.time_zone || DEFAULT_TIME_ZONE}
+                onChange={(e) => update('time_zone', e.target.value)}
+                className="input-field"
+              >
+                {timeZoneOptions(form.time_zone || DEFAULT_TIME_ZONE).map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[11px] text-taupe-600">
+                Bookings, availability and booking notice use this time zone.
+              </p>
+            </div>
           </div>
 
           {error && (

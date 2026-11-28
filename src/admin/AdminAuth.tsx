@@ -11,18 +11,21 @@ interface Props {
 
 type Status = 'loading' | 'no-session' | 'unauthorized' | 'admin';
 
-// Synthetic session used only when Supabase env vars are missing, so the admin
-// dashboard can still be browsed against demo data without crashing.
+// Synthetic session used only in development (npm run dev) when Supabase env
+// vars are missing, so the admin dashboard can be browsed against demo data.
+// A production build never simulates an admin: without config it shows the
+// setup screen (main.tsx), and this falls back to the login screen.
+const DEMO_ADMIN = import.meta.env.DEV && !isSupabaseConfigured;
 const DEMO_SESSION = {
   user: { email: 'demo@studio.local', id: 'demo-user' },
 } as unknown as Session;
 
 export default function AdminAuth({ children }: Props) {
   const [status, setStatus] = useState<Status>(
-    isSupabaseConfigured ? 'loading' : 'admin'
+    isSupabaseConfigured ? 'loading' : DEMO_ADMIN ? 'admin' : 'no-session'
   );
   const [session, setSession] = useState<Session | null>(
-    isSupabaseConfigured ? null : DEMO_SESSION
+    DEMO_ADMIN ? DEMO_SESSION : null
   );
 
   async function check(s: Session | null) {

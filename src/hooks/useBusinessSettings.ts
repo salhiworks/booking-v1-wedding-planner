@@ -8,9 +8,12 @@ export const DEFAULT_BUSINESS: BusinessSettings = demoSettings;
 export function useBusinessSettings() {
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setError(false);
     (async () => {
       if (!isSupabaseConfigured) {
         if (active) {
@@ -20,15 +23,21 @@ export function useBusinessSettings() {
         return;
       }
       try {
-        const { data } = await supabase
+        const { data, error: e } = await supabase
           .from('business_settings')
           .select('*')
           .order('created_at', { ascending: true })
           .limit(1)
           .maybeSingle();
-        if (active) setSettings((data as BusinessSettings) ?? null);
+        if (active) {
+          setError(!!e);
+          setSettings((data as BusinessSettings) ?? null);
+        }
       } catch {
-        if (active) setSettings(null);
+        if (active) {
+          setError(true);
+          setSettings(null);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -36,7 +45,10 @@ export function useBusinessSettings() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
-  return { settings: settings ?? DEFAULT_BUSINESS, dbSettings: settings, loading };
+  const reload = () => setReloadKey((k) => k + 1);
+
+  // dbSettings: the real row (null when there is none: the database then uses its default time zone).
+  return { settings: settings ?? DEFAULT_BUSINESS, dbSettings: settings, loading, error, reload };
 }

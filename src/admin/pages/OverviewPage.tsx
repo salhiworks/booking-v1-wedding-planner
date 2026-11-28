@@ -7,12 +7,12 @@ import {
   Loader2,
   Sparkles,
 } from 'lucide-react';
-import { format, isAfter, parseISO, startOfDay } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { Appointment, Service } from '../../lib/types';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
-import { combineDateAndTime } from '../../lib/utils';
+import { useBusinessToday } from '../../hooks/useBusinessToday';
 import { demoAppointments, demoServices } from '../../lib/demo';
 
 interface Stats {
@@ -27,6 +27,7 @@ export default function OverviewPage() {
   const [upcoming, setUpcoming] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const today = useBusinessToday();
 
   useEffect(() => {
     (async () => {
@@ -50,13 +51,10 @@ export default function OverviewPage() {
       }
       setServices(svcList);
 
-      const now = new Date();
-      const today = startOfDay(now);
-
+      // Upcoming = from the studio's today onwards (its time zone, not the device's).
       const upcomingList = apptList.filter((a) => {
         if (a.status === 'cancelled' || a.status === 'completed') return false;
-        const d = combineDateAndTime(a.appointment_date, a.start_time);
-        return isAfter(d, now) || a.appointment_date === format(today, 'yyyy-MM-dd');
+        return a.appointment_date >= today;
       });
 
       setStats({
@@ -69,7 +67,7 @@ export default function OverviewPage() {
       setUpcoming(upcomingList.slice(0, 6));
       setLoading(false);
     })();
-  }, []);
+  }, [today]);
 
   const serviceMap = Object.fromEntries(services.map((s) => [s.id, s]));
 

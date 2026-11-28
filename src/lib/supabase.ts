@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-const rawUrl = import.meta.env.VITE_SUPABASE_URL;
-const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+const rawKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
 
 const PLACEHOLDERS = new Set([
   '',
@@ -15,11 +15,20 @@ function isFilled(v?: string) {
   return !!v && !PLACEHOLDERS.has(v);
 }
 
+function isHttpUrl(v: string) {
+  try {
+    return /^https?:$/.test(new URL(v).protocol);
+  } catch {
+    return false;
+  }
+}
+
 /**
- * True only when both Supabase env values look real. When false the rest of
- * the app falls back to demo data so the site can still load locally.
+ * True only when both Supabase env values look real. When false, development
+ * (npm run dev) falls back to demo data; a production build shows a setup
+ * screen instead (see main.tsx).
  */
-export const isSupabaseConfigured = isFilled(rawUrl) && isFilled(rawKey);
+export const isSupabaseConfigured = isFilled(rawUrl) && isFilled(rawKey) && isHttpUrl(rawUrl);
 
 /**
  * createClient() throws on invalid URL strings (the default placeholders).

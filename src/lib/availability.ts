@@ -17,6 +17,8 @@ interface BuildSlotsArgs {
   blocked: BlockedDate[];
   appointments: BookedSlot[];
   settings: BusinessSettings | null;
+  // The business's time zone (resolveTimeZone).
+  timeZone: string;
 }
 
 /**
@@ -31,6 +33,7 @@ export function buildAvailableSlots({
   blocked,
   appointments,
   settings,
+  timeZone,
 }: BuildSlotsArgs): TimeSlot[] {
   if (!service) return [];
 
@@ -49,7 +52,7 @@ export function buildAvailableSlots({
   const dayEnd = combineDateAndTime(dateISO, hour.end_time);
 
   // booking_notice_hours is in hours, measured on the business clock.
-  const minBookable = addMinutes(businessNow(settings?.time_zone), notice * 60);
+  const minBookable = addMinutes(businessNow(timeZone), notice * 60);
 
   const dayAppointments = appointments.filter(
     (a) => a.appointment_date === dateISO

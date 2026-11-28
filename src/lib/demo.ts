@@ -19,6 +19,7 @@ export const demoSettings: BusinessSettings = {
   business_address: '210 Linden Lane, Studio 4 — Sausalito, CA',
   slot_interval_minutes: 30,
   booking_notice_hours: 24,
+  time_zone: 'America/New_York',
   created_at: isoNow,
 };
 

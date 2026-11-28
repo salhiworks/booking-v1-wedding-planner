@@ -12,27 +12,31 @@ import Booking from '../components/public/Booking';
 import Footer from '../components/public/Footer';
 
 export default function Home() {
-  const { settings } = useBusinessSettings();
+  const { settings, dbSettings, error: settingsError, reload: reloadSettings } = useBusinessSettings();
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const [servicesError, setServicesError] = useState(false);
+  const [servicesReload, setServicesReload] = useState(0);
   const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
 
   useEffect(() => {
+    setServicesError(false);
     (async () => {
       if (!isSupabaseConfigured) {
         setServices(demoServices.filter((s) => s.is_active));
         setLoading(false);
         return;
       }
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('services')
         .select('*')
         .eq('is_active', true)
         .order('created_at', { ascending: true });
+      setServicesError(!!error);
       setServices((data as Service[]) ?? []);
       setLoading(false);
     })();
-  }, []);
+  }, [servicesReload]);
 
   return (
     <div className="min-h-screen bg-ivory-50">
@@ -49,6 +53,12 @@ export default function Home() {
         <Booking
           services={services}
           settings={settings}
+          dbSettings={dbSettings}
+          loadError={servicesError || settingsError}
+          onRetryLoad={() => {
+            if (servicesError) setServicesReload((n) => n + 1);
+            if (settingsError) reloadSettings();
+          }}
           preselectedServiceId={preselectedServiceId}
           clearPreselect={() => setPreselectedServiceId(null)}
         />
