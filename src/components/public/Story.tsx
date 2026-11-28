@@ -34,7 +34,7 @@ export default function Story() {
       className="relative py-24 md:py-32 bg-gradient-to-b from-ivory-50 via-ivory-100 to-ivory-50"
     >
       <div className="container-page">
-        <div className="grid lg:grid-cols-12 gap-10 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16">
           <div className="lg:col-span-7">
             <span className="eyebrow">Our process</span>
             <h2 className="mt-5 font-display text-4xl md:text-5xl leading-[1.05] tracking-tightest text-ink-900">
@@ -44,8 +44,8 @@ export default function Story() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {steps.map((s, i) => (
               <div
                 key={s.n}

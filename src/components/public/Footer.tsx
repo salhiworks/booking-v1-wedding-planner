@@ -10,7 +10,7 @@ export default function Footer({ settings }: Props) {
     <footer className="relative bg-ink-900 text-ivory-100 overflow-hidden">
       <div className="absolute -top-32 left-1/4 h-[420px] w-[420px] rounded-full bg-rosegold-500/15 blur-3xl" />
       <div className="container-page relative py-20">
-        <div className="grid lg:grid-cols-12 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-5">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 grid place-items-center rounded-full border border-champagne-300/30">

@@ -123,10 +123,10 @@ export default function SettingsPage() {
         description="Studio information, booking rules, and contact details that appear across the public website."
       />
 
-      <div className="grid lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 card-soft p-6 md:p-8 space-y-6">
           <h2 className="font-display text-xl text-ink-900">Studio identity</h2>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <Input
               label="Studio name"
               value={form.business_name ?? ''}
@@ -153,7 +153,7 @@ export default function SettingsPage() {
           <div className="h-px w-full bg-ink-800/[0.06]" />
 
           <h2 className="font-display text-xl text-ink-900">Booking rules</h2>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <Input
               label="Slot interval (minutes)"
               type="number"

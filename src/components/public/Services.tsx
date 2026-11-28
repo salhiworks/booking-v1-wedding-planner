@@ -13,7 +13,7 @@ export default function Services({ services, loading, onSelect }: Props) {
   return (
     <section id="services" className="relative py-24 md:py-32">
       <div className="container-page">
-        <div className="grid lg:grid-cols-12 gap-10 items-end mb-14 md:mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-14 md:mb-20">
           <div className="lg:col-span-7">
             <span className="eyebrow">Services</span>
             <h2 className="mt-5 font-display text-4xl md:text-5xl lg:text-[56px] leading-[1.05] tracking-tightest text-ink-900">
@@ -39,7 +39,7 @@ export default function Services({ services, loading, onSelect }: Props) {
         ) : services.length === 0 ? (
           <EmptyServices />
         ) : (
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
             {services.map((service, i) => (
               <ServiceCard
                 key={service.id}

@@ -11,7 +11,7 @@ export default function Hero() {
         <div className="absolute -bottom-40 -left-32 h-[480px] w-[480px] rounded-full bg-champagne-100/60 blur-3xl" />
       </div>
 
-      <div className="container-page grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-6 animate-fade-up">
           <span className="eyebrow">A wedding planning studio · Est. 2014</span>
           <h1 className="mt-6 font-display text-[44px] md:text-[60px] lg:text-[72px] leading-[1.02] tracking-tightest text-ink-900">

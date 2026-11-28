@@ -25,7 +25,7 @@ const values = [
 export default function About() {
   return (
     <section id="about" className="relative py-24 md:py-32">
-      <div className="container-page grid lg:grid-cols-12 gap-12 items-center">
+      <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-6 order-2 lg:order-1">
           <span className="eyebrow">The studio</span>
           <h2 className="mt-5 font-display text-4xl md:text-5xl leading-[1.05] tracking-tightest text-ink-900">

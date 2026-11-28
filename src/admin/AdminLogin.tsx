@@ -35,7 +35,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-ivory-50">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-ivory-50">
       <div className="relative hidden lg:block overflow-hidden">
         <img
           src={imagery.bookingAside}

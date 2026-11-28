@@ -317,7 +317,7 @@ export default function Booking({
       </div>
 
       <div className="container-page" ref={sectionRef}>
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <span className="eyebrow">Booking</span>
             <h2 className="mt-5 font-display text-4xl md:text-5xl leading-[1.05] tracking-tightest text-ink-900">
@@ -508,7 +508,7 @@ function StepService({
           You can always change this later in the conversation.
         </p>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {active.map((s) => {
           const isActive = selected?.id === s.id;
           return (
@@ -628,7 +628,7 @@ function StepDateTime({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Calendar */}
         <div className="lg:col-span-7">
           <div className="rounded-2xl border border-ink-800/[0.07] bg-ivory-50/70 p-5">
@@ -817,7 +817,7 @@ function StepDetails({
     !submitting;
 
   return (
-    <div className="animate-fade-in grid lg:grid-cols-12 gap-8">
+    <div className="animate-fade-in grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div className="lg:col-span-7">
         <h3 className="font-display text-2xl text-ink-900">Your details</h3>
         <p className="mt-1 text-sm text-ink-700/70">
@@ -834,7 +834,7 @@ function StepDetails({
             placeholder="Iris Halloway"
             autoComplete="name"
           />
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <Field
               id="email"
               label="Email"

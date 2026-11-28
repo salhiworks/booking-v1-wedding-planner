@@ -106,7 +106,7 @@ export default function OverviewPage() {
         />
       </div>
 
-      <div className="mt-10 grid lg:grid-cols-3 gap-6">
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 card-soft p-6 md:p-8">
           <div className="flex items-center justify-between mb-6">
             <div>

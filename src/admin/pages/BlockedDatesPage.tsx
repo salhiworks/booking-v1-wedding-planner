@@ -93,7 +93,7 @@ export default function BlockedDatesPage() {
         description="Block specific dates to prevent any bookings from being made."
       />
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 card-soft p-6">
           <h3 className="font-display text-xl text-ink-900">Add a blocked date</h3>
           <p className="mt-1 text-sm text-taupe-600">
