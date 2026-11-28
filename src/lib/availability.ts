@@ -1,27 +1,28 @@
 import { addMinutes, format, isBefore } from 'date-fns';
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
   TimeSlot,
 } from './types';
 import { combineDateAndTime, toDateISO } from './utils';
+import { businessNow } from './businessTime';
 
 interface BuildSlotsArgs {
   date: Date;
   service: Service;
   hours: BusinessHour[];
   blocked: BlockedDate[];
-  appointments: Appointment[];
+  appointments: BookedSlot[];
   settings: BusinessSettings | null;
 }
 
 /**
  * Generate normalized time slots for a given date and service, respecting
- * business hours, slot interval, booking notice, blocked dates and existing
- * (non-cancelled) appointments.
+ * business hours, slot interval, booking notice, blocked dates and busy
+ * times (pending/confirmed bookings from get_booked_slots).
  */
 export function buildAvailableSlots({
   date,
@@ -47,12 +48,11 @@ export function buildAvailableSlots({
   const dayStart = combineDateAndTime(dateISO, hour.start_time);
   const dayEnd = combineDateAndTime(dateISO, hour.end_time);
 
-  const minBookable = addMinutes(new Date(), notice);
+  // booking_notice_hours is in hours, measured on the business clock.
+  const minBookable = addMinutes(businessNow(settings?.time_zone), notice * 60);
 
   const dayAppointments = appointments.filter(
-    (a) =>
-      a.appointment_date === dateISO &&
-      a.status !== 'cancelled'
+    (a) => a.appointment_date === dateISO
   );
 
   const slots: TimeSlot[] = [];

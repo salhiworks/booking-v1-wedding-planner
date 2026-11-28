@@ -46,6 +46,7 @@ export default function SettingsPage() {
           business_address: s.business_address,
           slot_interval_minutes: s.slot_interval_minutes,
           booking_notice_hours: s.booking_notice_hours,
+          time_zone: s.time_zone ?? '',
         });
       }
       setLoading(false);
@@ -64,6 +65,7 @@ export default function SettingsPage() {
         business_address: form.business_address?.trim() ?? '',
         slot_interval_minutes: Number(form.slot_interval_minutes) || 30,
         booking_notice_hours: Number(form.booking_notice_hours) || 0,
+        time_zone: form.time_zone?.trim() || 'America/New_York',
       };
 
       if (!isSupabaseConfigured) {
@@ -164,6 +166,13 @@ export default function SettingsPage() {
               onChange={(v) => update('booking_notice_hours', Number(v))}
               hint="Minimum lead time before a slot becomes bookable."
             />
+            <Input
+              label="Time zone"
+              value={form.time_zone ?? ''}
+              onChange={(v) => update('time_zone', v)}
+              placeholder="America/New_York"
+              hint="IANA time zone, e.g. America/New_York"
+            />
           </div>
 
           {error && (
@@ -225,12 +234,14 @@ function Input({
   onChange,
   type = 'text',
   hint,
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
   hint?: string;
+  placeholder?: string;
 }) {
   return (
     <div>
@@ -239,6 +250,7 @@ function Input({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
         className="input-field"
       />
       {hint && <p className="mt-1.5 text-[11px] text-taupe-600">{hint}</p>}

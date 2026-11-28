@@ -44,6 +44,9 @@ export interface BlockedDate {
   created_at: string;
 }
 
+// Busy time returned by get_booked_slots (pending and confirmed bookings only).
+export type BookedSlot = Pick<Appointment, 'appointment_date' | 'start_time' | 'end_time'>;
+
 export interface BusinessSettings {
   id: string;
   business_name: string;
@@ -52,6 +55,7 @@ export interface BusinessSettings {
   business_address: string;
   slot_interval_minutes: number;
   booking_notice_hours: number;
+  time_zone?: string;
   created_at: string;
 }
 

@@ -3,7 +3,6 @@ import {
   addDays,
   format,
   isSameDay,
-  isToday,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -28,14 +27,15 @@ import {
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { demoAppointments, demoBlocked, demoHours } from '../../lib/demo';
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
   TimeSlot,
 } from '../../lib/types';
 import { buildAvailableSlots } from '../../lib/availability';
+import { businessNow } from '../../lib/businessTime';
 import {
   formatDateLong,
   formatDuration,
@@ -84,7 +84,8 @@ export default function Booking({
 
   const [hours, setHours] = useState<BusinessHour[]>([]);
   const [blocked, setBlocked] = useState<BlockedDate[]>([]);
-  const [monthAppointments, setMonthAppointments] = useState<Appointment[]>([]);
+  const [monthAppointments, setMonthAppointments] = useState<BookedSlot[]>([]);
+  const [slotsVersion, setSlotsVersion] = useState(0);
   const [slotsLoading, setSlotsLoading] = useState(false);
 
   const [calendarMonth, setCalendarMonth] = useState<Date>(
@@ -125,7 +126,7 @@ export default function Booking({
     })();
   }, []);
 
-  // Load appointments overlapping the visible month + selected date
+  // Load busy times (get_booked_slots: no personal data) for the selected date's month
   useEffect(() => {
     (async () => {
       if (!date) return;
@@ -135,14 +136,19 @@ export default function Booking({
       }
       const monthStart = toDateISO(startOfMonth(date));
       const monthEnd = toDateISO(endOfMonth(date));
-      const { data } = await supabase
-        .from('appointments')
-        .select('id, appointment_date, start_time, end_time, status, service_id')
-        .gte('appointment_date', monthStart)
-        .lte('appointment_date', monthEnd);
-      setMonthAppointments((data as Appointment[]) ?? []);
+      const { data, error } = await supabase.rpc('get_booked_slots', {
+        p_from: monthStart,
+        p_to: monthEnd,
+      });
+      if (error) {
+        // The database still refuses overlaps, so continue with no busy times.
+        console.warn('Could not load booked times:', error);
+        setMonthAppointments([]);
+        return;
+      }
+      setMonthAppointments((data as BookedSlot[]) ?? []);
     })();
-  }, [date]);
+  }, [date, slotsVersion]);
 
   const availableSlots = useMemo<TimeSlot[]>(() => {
     if (!service || !date) return [];
@@ -211,7 +217,17 @@ export default function Booking({
       const { error: insertError } = await supabase
         .from('appointments')
         .insert(payload);
-      if (insertError) throw insertError;
+      if (insertError) {
+        if (insertError.code === '23P01') {
+          // Someone else just took this time: refresh busy times, back to time selection, keep the form.
+          setSlot(null);
+          setSlotsVersion((v) => v + 1);
+          setStep(2);
+          setError(insertError.message || 'That time was just booked. Please choose another time.');
+          return;
+        }
+        throw insertError;
+      }
       go(4);
     } catch (e: any) {
       setError(
@@ -308,6 +324,7 @@ export default function Booking({
                     selectedSlot={slot}
                     onSelectSlot={chooseSlot}
                     loading={slotsLoading}
+                    error={error}
                     onBack={() => go(1)}
                     onNext={() => go(3)}
                   />
@@ -479,6 +496,7 @@ function StepDateTime({
   selectedSlot,
   onSelectSlot,
   loading,
+  error,
   onBack,
   onNext,
 }: {
@@ -494,10 +512,11 @@ function StepDateTime({
   selectedSlot: TimeSlot | null;
   onSelectSlot: (s: TimeSlot) => void;
   loading: boolean;
+  error: string | null;
   onBack: () => void;
   onNext: () => void;
 }) {
-  const today = startOfDay(new Date());
+  const today = startOfDay(businessNow(settings?.time_zone));
   const earliest = addDays(
     today,
     Math.ceil((settings?.booking_notice_hours ?? 0) / 24)
@@ -567,7 +586,7 @@ function StepDateTime({
                 const inMonth = d.getMonth() === month.getMonth();
                 const available = inMonth && isAvailableDay(d);
                 const selected = selectedDate && isSameDay(d, selectedDate);
-                const todayMark = isToday(d);
+                const todayMark = isSameDay(d, today);
                 return (
                   <button
                     key={d.toISOString()}
@@ -649,6 +668,12 @@ function StepDateTime({
                     </button>
                   );
                 })}
+              </div>
+            )}
+
+            {error && (
+              <div className="mt-5 rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
+                {error}
               </div>
             )}
 

@@ -91,6 +91,12 @@ export default function AppointmentsPage() {
     if (!error) {
       setAppts((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
       setSelected((cur) => (cur && cur.id === id ? { ...cur, status } : cur));
+    } else {
+      alert(
+        error.code === '23P01'
+          ? 'This time overlaps another booking.'
+          : error.message || 'Could not update the status. Please try again.'
+      );
     }
   }
 
