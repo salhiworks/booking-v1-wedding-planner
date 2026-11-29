@@ -103,6 +103,7 @@ export default function BusinessHoursPage() {
                 <label className="inline-flex items-center gap-2 select-none cursor-pointer">
                   <input
                     type="checkbox"
+                    aria-label={`Open on ${dayNames[h.weekday] ?? 'Day'}`}
                     checked={h.is_open}
                     onChange={(e) => update(h.id, { is_open: e.target.checked })}
                     className="h-4 w-4 accent-ink-900"
