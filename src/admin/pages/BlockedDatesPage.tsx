@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
@@ -14,6 +14,7 @@ export default function BlockedDatesPage() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fieldId = useId();
 
   async function load() {
     setLoading(true);
@@ -101,8 +102,9 @@ export default function BlockedDatesPage() {
           </p>
           <div className="mt-5 space-y-4">
             <div>
-              <label className="label-field">Date</label>
+              <label htmlFor={`${fieldId}-date`} className="label-field">Date</label>
               <input
+                id={`${fieldId}-date`}
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -110,8 +112,9 @@ export default function BlockedDatesPage() {
               />
             </div>
             <div>
-              <label className="label-field">Reason</label>
+              <label htmlFor={`${fieldId}-reason`} className="label-field">Reason</label>
               <input
+                id={`${fieldId}-reason`}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 className="input-field"

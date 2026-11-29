@@ -112,12 +112,14 @@ export default function BusinessHoursPage() {
 
                 <div className="flex items-center gap-3 md:ml-auto">
                   <TimeInput
+                    label={`${dayNames[h.weekday] ?? 'Day'} opening time`}
                     value={h.start_time?.slice(0, 5) ?? ''}
                     disabled={!h.is_open}
                     onChange={(v) => update(h.id, { start_time: `${v}:00` })}
                   />
                   <span className="text-taupe-600 text-sm">—</span>
                   <TimeInput
+                    label={`${dayNames[h.weekday] ?? 'Day'} closing time`}
                     value={h.end_time?.slice(0, 5) ?? ''}
                     disabled={!h.is_open}
                     onChange={(v) => update(h.id, { end_time: `${v}:00` })}
@@ -145,10 +147,12 @@ export default function BusinessHoursPage() {
 }
 
 function TimeInput({
+  label,
   value,
   onChange,
   disabled,
 }: {
+  label: string;
   value: string;
   onChange: (v: string) => void;
   disabled?: boolean;
@@ -156,6 +160,7 @@ function TimeInput({
   return (
     <input
       type="time"
+      aria-label={label}
       disabled={disabled}
       value={value}
       onChange={(e) => onChange(e.target.value)}

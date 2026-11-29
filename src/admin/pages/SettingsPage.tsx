@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { CheckCircle2, Loader2, Save } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import type { BusinessSettings } from '../../lib/types';
@@ -36,6 +36,7 @@ export default function SettingsPage() {
   // The time zone stored in the settings row (the reminder follows the saved value, not the select).
   const [savedTimeZone, setSavedTimeZone] = useState<string>(DEFAULT_TIME_ZONE);
   const [tzReminderDismissed, setTzReminderDismissed] = useState(readTzReminderDismissed);
+  const timeZoneId = useId();
 
   const dismissTzReminder = () => {
     setTzReminderDismissed(true);
@@ -193,8 +194,9 @@ export default function SettingsPage() {
               hint="Minimum lead time before a slot becomes bookable."
             />
             <div>
-              <label className="label-field">Time Zone</label>
+              <label htmlFor={timeZoneId} className="label-field">Time Zone</label>
               <select
+                id={timeZoneId}
                 value={form.time_zone || DEFAULT_TIME_ZONE}
                 onChange={(e) => update('time_zone', e.target.value)}
                 className="input-field"
@@ -225,7 +227,7 @@ export default function SettingsPage() {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
+            <div role="alert" className="rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
               {error}
             </div>
           )}
@@ -249,6 +251,10 @@ export default function SettingsPage() {
                 </>
               )}
             </button>
+            {/* Announces the button's "Saved" state to screen readers. */}
+            <span role="status" className="sr-only">
+              {success ? 'Saved' : ''}
+            </span>
           </div>
         </div>
 
@@ -292,10 +298,12 @@ function Input({
   hint?: string;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="label-field">{label}</label>
+      <label htmlFor={id} className="label-field">{label}</label>
       <input
+        id={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
