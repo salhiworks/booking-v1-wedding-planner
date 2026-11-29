@@ -16,6 +16,16 @@ const empty: Partial<BusinessSettings> = {
   time_zone: DEFAULT_TIME_ZONE,
 };
 
+const TZ_REMINDER_KEY = 'bookingV1:tzReminderDismissed';
+
+function readTzReminderDismissed(): boolean {
+  try {
+    return localStorage.getItem(TZ_REMINDER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function SettingsPage() {
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [form, setForm] = useState<Partial<BusinessSettings>>(empty);
@@ -23,6 +33,18 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The time zone stored in the settings row (the reminder follows the saved value, not the select).
+  const [savedTimeZone, setSavedTimeZone] = useState<string>(DEFAULT_TIME_ZONE);
+  const [tzReminderDismissed, setTzReminderDismissed] = useState(readTzReminderDismissed);
+
+  const dismissTzReminder = () => {
+    setTzReminderDismissed(true);
+    try {
+      localStorage.setItem(TZ_REMINDER_KEY, '1');
+    } catch {
+      // Storage unavailable: the reminder stays hidden for this visit only.
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -50,6 +72,7 @@ export default function SettingsPage() {
           booking_notice_hours: s.booking_notice_hours,
           time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
         });
+        setSavedTimeZone(s.time_zone || DEFAULT_TIME_ZONE);
       }
       setLoading(false);
     })();
@@ -94,6 +117,7 @@ export default function SettingsPage() {
         if (err) throw err;
         if (data) setSettings(data as BusinessSettings);
       }
+      setSavedTimeZone(payload.time_zone);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 1800);
     } catch (e: any) {
@@ -184,6 +208,19 @@ export default function SettingsPage() {
               <p className="mt-1.5 text-[11px] text-taupe-600">
                 Bookings, availability and booking notice use this time zone.
               </p>
+              {savedTimeZone === DEFAULT_TIME_ZONE && !tzReminderDismissed && (
+                <p className="mt-1.5 text-[11px] text-taupe-600">
+                  Is this your business's time zone? The sample setup uses {DEFAULT_TIME_ZONE}.
+                  Choose yours so available times and booking notice are right.{' '}
+                  <button
+                    type="button"
+                    onClick={dismissTzReminder}
+                    className="font-medium text-ink-900 underline underline-offset-2"
+                  >
+                    It's correct
+                  </button>
+                </p>
+              )}
             </div>
           </div>
 

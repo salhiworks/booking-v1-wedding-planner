@@ -15,12 +15,13 @@ export default function Home() {
   const { settings, dbSettings, error: settingsError, reload: reloadSettings } = useBusinessSettings();
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
-  const [servicesError, setServicesError] = useState(false);
+  // "setup": the table is missing (a new, empty Supabase project); "failed": anything else.
+  const [servicesError, setServicesError] = useState<'setup' | 'failed' | null>(null);
   const [servicesReload, setServicesReload] = useState(0);
   const [preselectedServiceId, setPreselectedServiceId] = useState<string | null>(null);
 
   useEffect(() => {
-    setServicesError(false);
+    setServicesError(null);
     (async () => {
       if (!isSupabaseConfigured) {
         setServices(demoServices.filter((s) => s.is_active));
@@ -32,7 +33,9 @@ export default function Home() {
         .select('*')
         .eq('is_active', true)
         .order('created_at', { ascending: true });
-      setServicesError(!!error);
+      setServicesError(
+        error ? (error.code === 'PGRST205' || error.code === '42P01' ? 'setup' : 'failed') : null
+      );
       setServices((data as Service[]) ?? []);
       setLoading(false);
     })();
@@ -54,7 +57,11 @@ export default function Home() {
           services={services}
           settings={settings}
           dbSettings={dbSettings}
-          loadError={servicesError || settingsError}
+          loadError={
+            servicesError === 'setup' || settingsError === 'setup'
+              ? 'setup'
+              : servicesError || settingsError
+          }
           onRetryLoad={() => {
             if (servicesError) setServicesReload((n) => n + 1);
             if (settingsError) reloadSettings();

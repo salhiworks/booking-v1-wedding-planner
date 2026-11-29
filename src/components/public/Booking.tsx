@@ -49,7 +49,7 @@ interface Props {
   settings: BusinessSettings;
   // The real settings row (null: none, the database uses its default time zone).
   dbSettings: BusinessSettings | null;
-  loadError: boolean;
+  loadError: 'setup' | 'failed' | null;
   onRetryLoad: () => void;
   preselectedServiceId: string | null;
   clearPreselect: () => void;
@@ -57,6 +57,9 @@ interface Props {
 
 const SETUP_TITLE = "Online booking isn't set up yet.";
 const SETUP_SQL = 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.';
+const UPDATE_TITLE = 'Online booking needs a database update.';
+const UPDATE_SQL =
+  'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.';
 const SETUP_TIME_ZONE = 'Site owner: choose your business time zone in the dashboard Settings.';
 const LOAD_FAILED = "We couldn't load the available times. Please try again.";
 
@@ -109,7 +112,7 @@ export default function Booking({
   // The month whose busy times are loaded, and why they could not be loaded.
   const [busyMonth, setBusyMonth] = useState<string | null>(null);
   const [busyError, setBusyError] = useState<'missing' | 'failed' | null>(null);
-  const [refError, setRefError] = useState(false);
+  const [refError, setRefError] = useState<'setup' | 'failed' | null>(null);
   const [refReload, setRefReload] = useState(0);
 
   const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
@@ -140,7 +143,7 @@ export default function Booking({
 
   // Load business hours + blocked dates once
   useEffect(() => {
-    setRefError(false);
+    setRefError(null);
     (async () => {
       if (!isSupabaseConfigured) {
         setHours(demoHours);
@@ -151,7 +154,11 @@ export default function Booking({
         supabase.from('business_hours').select('*'),
         supabase.from('blocked_dates').select('*'),
       ]);
-      if (bhError || bdError) setRefError(true);
+      if (bhError || bdError) {
+        // A missing table means a new, empty Supabase project.
+        const missing = [bhError, bdError].some((e) => e?.code === 'PGRST205' || e?.code === '42P01');
+        setRefError(missing ? 'setup' : 'failed');
+      }
       setHours((bh as BusinessHour[]) ?? []);
       setBlocked((bd as BlockedDate[]) ?? []);
     })();
@@ -192,12 +199,11 @@ export default function Booking({
   // Shown instead of the time slots when booking cannot work yet (no time slots in that state).
   const notice: BookingNotice | null =
     timeZone === null
-      ? {
-          title: SETUP_TITLE,
-          detail: dbSettings?.time_zone === undefined ? SETUP_SQL : SETUP_TIME_ZONE,
-        }
+      ? dbSettings?.time_zone === undefined
+        ? { title: UPDATE_TITLE, detail: UPDATE_SQL }
+        : { title: SETUP_TITLE, detail: SETUP_TIME_ZONE }
       : busyError === 'missing'
-      ? { title: SETUP_TITLE, detail: SETUP_SQL }
+      ? { title: UPDATE_TITLE, detail: UPDATE_SQL }
       : busyError === 'failed'
       ? { title: LOAD_FAILED, retry: true }
       : null;
@@ -206,7 +212,8 @@ export default function Booking({
     !!date && isSupabaseConfigured && !busyError && busyMonth !== toDateISO(startOfMonth(date));
 
   // Production never shows a made-up or empty catalog when loading failed: offer "try again".
-  const loadFailed = import.meta.env.PROD && (loadError || refError);
+  const loadFailed = import.meta.env.PROD && (!!loadError || !!refError);
+  const setupMissing = loadFailed && (loadError === 'setup' || refError === 'setup');
   const retryLoad = () => {
     if (loadError) onRetryLoad();
     if (refError) setRefReload((n) => n + 1);
@@ -326,7 +333,7 @@ export default function Booking({
             </h2>
             <p className="mt-5 text-[15px] leading-relaxed text-ink-700/80">
               Choose a service, find a time that works, and share a few details.
-              We'll confirm by email within one business day.
+              We'll confirm by email.
             </p>
 
             <div className="mt-8 overflow-hidden rounded-2xl border border-ink-800/[0.06] shadow-card">
@@ -365,7 +372,13 @@ export default function Booking({
               <StepIndicator step={step} />
 
               <div className="mt-10">
-                {loadFailed && (
+                {setupMissing && (
+                  <div className="py-12 text-center">
+                    <p className="font-display text-xl text-ink-900">{SETUP_TITLE}</p>
+                    <p className="mt-2 text-sm text-ink-700/70">{SETUP_SQL}</p>
+                  </div>
+                )}
+                {loadFailed && !setupMissing && (
                   <div className="py-12 text-center">
                     <p className="font-display text-xl text-ink-900">{LOAD_FAILED}</p>
                     <button onClick={retryLoad} className="btn-primary mt-6">
@@ -441,7 +454,7 @@ function StepIndicator({ step }: { step: Step }) {
     { n: 1, label: 'Service' },
     { n: 2, label: 'Date & time' },
     { n: 3, label: 'Your details' },
-    { n: 4, label: 'Confirmation' },
+    { n: 4, label: 'Requested' },
   ];
   return (
     <div className="flex items-center gap-4 md:gap-6 overflow-x-auto">
@@ -763,7 +776,7 @@ function StepDateTime({
             )}
 
             {error && (
-              <div className="mt-5 rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
+              <div role="alert" className="mt-5 rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
                 {error}
               </div>
             )}
@@ -872,7 +885,7 @@ function StepDetails({
         </div>
 
         {error && (
-          <div className="mt-5 rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
+          <div role="alert" className="mt-5 rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
             {error}
           </div>
         )}
@@ -891,11 +904,11 @@ function StepDetails({
           >
             {submitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Reserving…
+                <Loader2 className="h-4 w-4 animate-spin" /> Sending request…
               </>
             ) : (
               <>
-                Reserve appointment
+                Request appointment
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -1017,11 +1030,11 @@ function StepSuccess({
         <CalendarCheck2 className="h-7 w-7" />
       </div>
       <h3 className="mt-6 font-display text-3xl md:text-4xl text-ink-900">
-        Your appointment is reserved.
+        Appointment request received.
       </h3>
-      <p className="mt-3 text-[15px] text-ink-700/80 max-w-lg mx-auto">
-        Thank you, {fullName || 'friend'}. A confirmation will follow at{' '}
-        <span className="text-ink-900">{email}</span> within one business day.
+      <p role="status" className="mt-3 text-[15px] text-ink-700/80 max-w-lg mx-auto">
+        Thank you, {fullName || 'friend'}. Your request is pending confirmation — we'll confirm by
+        email at <span className="text-ink-900">{email}</span>.
       </p>
 
       <div className="mt-9 max-w-xl mx-auto card-soft p-6 text-left">

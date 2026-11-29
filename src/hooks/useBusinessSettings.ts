@@ -8,12 +8,13 @@ export const DEFAULT_BUSINESS: BusinessSettings = demoSettings;
 export function useBusinessSettings() {
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  // "setup": the table is missing (a new, empty Supabase project); "failed": anything else.
+  const [error, setError] = useState<'setup' | 'failed' | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    setError(false);
+    setError(null);
     (async () => {
       if (!isSupabaseConfigured) {
         if (active) {
@@ -30,12 +31,12 @@ export function useBusinessSettings() {
           .limit(1)
           .maybeSingle();
         if (active) {
-          setError(!!e);
+          setError(e ? (e.code === 'PGRST205' || e.code === '42P01' ? 'setup' : 'failed') : null);
           setSettings((data as BusinessSettings) ?? null);
         }
       } catch {
         if (active) {
-          setError(true);
+          setError('failed');
           setSettings(null);
         }
       } finally {

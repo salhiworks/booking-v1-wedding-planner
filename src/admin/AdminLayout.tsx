@@ -56,6 +56,7 @@ export default function AdminLayout({ email, onSignOut }: Props) {
           <button
             onClick={() => setOpen((v) => !v)}
             className="h-10 w-10 grid place-items-center rounded-full border border-ink-800/10"
+            aria-label={open ? 'Close menu' : 'Open menu'}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

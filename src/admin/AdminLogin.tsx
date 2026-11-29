@@ -77,10 +77,11 @@ export default function AdminLogin() {
 
           <form className="mt-8 space-y-5" onSubmit={submit}>
             <div>
-              <label className="label-field">Email</label>
+              <label htmlFor="login-email" className="label-field">Email</label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-taupe-500" />
                 <input
+                  id="login-email"
                   type="email"
                   autoComplete="email"
                   required
@@ -92,10 +93,11 @@ export default function AdminLogin() {
               </div>
             </div>
             <div>
-              <label className="label-field">Password</label>
+              <label htmlFor="login-password" className="label-field">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-taupe-500" />
                 <input
+                  id="login-password"
                   type="password"
                   autoComplete="current-password"
                   required
@@ -108,7 +110,7 @@ export default function AdminLogin() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
+              <div role="alert" className="rounded-xl border border-blush-200 bg-blush-50 px-4 py-3 text-sm text-rosegold-600">
                 {error}
               </div>
             )}
