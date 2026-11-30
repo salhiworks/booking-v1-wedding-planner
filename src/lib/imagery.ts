@@ -15,7 +15,7 @@ export const imagery = {
     portrait:
       'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1200&q=80',
     detail:
-      'https://images.unsplash.com/photo-1612538498488-2eaeef0e1c93?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1525772764200-be829a350797?auto=format&fit=crop&w=900&q=80',
   },
   story: {
     moodboard:
@@ -69,7 +69,7 @@ const serviceImageMap: { keywords: string[]; url: string }[] = [
   },
   {
     keywords: ['floral', 'flower', 'bouquet'],
-    url: 'https://images.unsplash.com/photo-1561128290-006dc4827214?auto=format&fit=crop&w=1200&q=80',
+    url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
   },
   {
     keywords: ['stationery', 'invitation', 'paper'],

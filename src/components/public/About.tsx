@@ -71,7 +71,7 @@ export default function About() {
             <div className="hidden md:block absolute -bottom-10 -left-10 w-56 overflow-hidden rounded-2xl border border-ivory-50 shadow-card">
               <img
                 src={imagery.about.detail}
-                alt="A bridal bouquet and place setting detail"
+                alt="A floral centerpiece and place setting detail"
                 className="h-44 w-full object-cover"
                 loading="lazy"
               />
