@@ -78,7 +78,7 @@ export const demoServices: Service[] = [
     id: 'demo-svc-6',
     name: 'Vendor Coordination Consultation',
     description:
-      'Curated introductions to our trusted florists, photographers, stationers and venues.',
+      'Curated introductions to florists, photographers, stationers and venues.',
     duration_minutes: 60,
     price: null,
     is_active: false,

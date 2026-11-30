@@ -18,7 +18,7 @@ const values = [
     icon: Award,
     title: 'Vendor curation',
     body:
-      'A trusted, hand-built network of florists, photographers, venues and stationers across the region.',
+      'Introductions to florists, photographers, venues and stationers that suit your day.',
   },
 ];
 
@@ -33,9 +33,8 @@ export default function About() {
             <span className="italic font-serif-soft text-rosegold-500"> careful with details.</span>
           </h2>
           <p className="mt-6 text-[15.5px] leading-relaxed text-ink-700/80">
-            Auroral & Vine was founded in 2014 by lead planner Iris Halloway after
-            a decade of designing weddings at coastal estates and city venues. We
-            keep our calendar intentionally small so every couple gets a
+            Auroral & Vine plans weddings at coastal estates, gardens and city
+            venues. We keep our calendar intentionally small so every couple gets a
             considered, deeply personal planning experience — and a day that
             unfolds without surprises.
           </p>

@@ -13,7 +13,7 @@ export default function Hero() {
 
       <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div className="lg:col-span-6 animate-fade-up">
-          <span className="eyebrow">A wedding planning studio · Est. 2014</span>
+          <span className="eyebrow">A wedding planning studio · By appointment</span>
           <h1 className="mt-6 font-display text-[44px] md:text-[60px] lg:text-[72px] leading-[1.02] tracking-tightest text-ink-900">
             Weddings, gently
             <span className="block italic font-serif-soft text-rosegold-500">
@@ -40,9 +40,9 @@ export default function Hero() {
 
           <div className="mt-12 grid grid-cols-3 gap-6 max-w-md">
             {[
-              { k: '120+', v: 'Weddings planned' },
-              { k: '38', v: 'Trusted vendors' },
-              { k: '11 yrs', v: 'In studio practice' },
+              { k: 'Online', v: 'Consultation booking' },
+              { k: 'Custom', v: 'Wedding design' },
+              { k: 'Day-of', v: 'Coordination' },
             ].map((s) => (
               <div key={s.v}>
                 <div className="font-display text-2xl text-ink-900">{s.k}</div>
