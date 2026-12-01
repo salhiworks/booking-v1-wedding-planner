@@ -84,7 +84,7 @@ export default function Hero() {
             <div className="hidden md:block absolute -right-6 top-10 w-40 rotate-[4deg] overflow-hidden rounded-2xl border border-ivory-50 shadow-card animate-fade-up">
               <img
                 src={imagery.hero.side2}
-                alt="A ceremony aisle setup at golden hour"
+                alt="A floral centerpiece of pink roses and candles on a set reception table"
                 className="h-36 w-full object-cover"
                 loading="lazy"
               />
